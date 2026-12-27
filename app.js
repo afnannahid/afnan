@@ -191,14 +191,16 @@ service cloud.firestore {
     }
 
     match /friendRequests/{reqId} {
-      allow read: if signedIn() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow get: if signedIn() && (resource == null || resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow list: if signedIn() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
       allow create: if signedIn() && request.resource.data.fromUid == request.auth.uid;
       allow update: if signedIn() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
       allow delete: if signedIn() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
     }
 
     match /conversations/{convId} {
-      allow read: if signedIn() && request.auth.uid in resource.data.members;
+      allow get: if signedIn() && (resource == null || request.auth.uid in resource.data.members);
+      allow list: if signedIn() && request.auth.uid in resource.data.members;
       allow create: if signedIn() && request.auth.uid in request.resource.data.members;
       allow update: if signedIn() && request.auth.uid in resource.data.members;
       allow delete: if false;
@@ -1138,33 +1140,43 @@ async function startDirectMessage(friendUid) {
     return;
   }
   const convId = getDmConvId(state.authUser.uid, friendUid);
+  const existing = state.conversations.find((c) => c.id === convId);
+  if (existing) {
+    switchSection("chats");
+    await openConversation(convId, existing);
+    return;
+  }
+
   const convRef = doc(db, "conversations", convId);
+  const newConvData = {
+    type: "dm",
+    members: [state.authUser.uid, friendUid].sort(),
+    lastMessageText: "",
+    lastMessageSenderId: "",
+    lastMessageType: "text",
+    lastMessageAt: serverTimestamp(),
+    lastReadAt: {
+      [state.authUser.uid]: serverTimestamp(),
+    },
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
   try {
-    const snap = await getDoc(convRef);
-    if (!snap.exists()) {
-      await setDoc(convRef, {
-        type: "dm",
-        members: [state.authUser.uid, friendUid].sort(),
-        lastMessageText: "",
-        lastMessageSenderId: "",
-        lastMessageType: "text",
-        lastMessageAt: serverTimestamp(),
-        lastReadAt: {
-          [state.authUser.uid]: serverTimestamp(),
-        },
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+    await setDoc(convRef, newConvData);
+    const localConv = { id: convId, ...newConvData, lastMessageAt: new Date(), lastReadAt: { [state.authUser.uid]: new Date() } };
+    if (!state.conversations.some((c) => c.id === convId)) {
+      state.conversations.unshift(localConv);
     }
     switchSection("chats");
-    await openConversation(convId);
+    await openConversation(convId, localConv);
   } catch (err) {
     handleFirebaseError(err, "startDirectMessage");
   }
 }
 
 // Open Conversation Thread
-async function openConversation(convId) {
+async function openConversation(convId, prefetchedConv = null) {
   if (!convId) return;
   state.activeConvId = convId;
   state.replyTo = null;
@@ -1177,7 +1189,7 @@ async function openConversation(convId) {
   els.activeThread.classList.remove("hidden");
   els.appShell.classList.add("mobile-thread-open");
 
-  let conv = state.conversations.find((c) => c.id === convId);
+  let conv = prefetchedConv || state.conversations.find((c) => c.id === convId);
   if (!conv) {
     try {
       const snap = await getDoc(doc(db, "conversations", convId));
