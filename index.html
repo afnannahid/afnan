@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Kotha — Conversations</title>
+  <meta name="description" content="A responsive, real-time conversational web app built with pure HTML, CSS, JS, and Firebase featuring friend requests, emoji chat, custom profiles, nicknames, groups, and blocking." />
+  <meta property="og:title" content="Kotha — Conversations" />
+  <meta property="og:description" content="Connect with friends, customize your profile, set nicknames, create groups, and chat in real time." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- Auth Loading Splash -->
+  <div id="boot-screen" class="boot-screen" aria-live="polite">
+    <div class="boot-mark">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <path d="M5 7.5C5 5.567 6.567 4 8.5 4h11C21.433 4 23 5.567 23 7.5v8c0 1.933-1.567 3.5-3.5 3.5h-6.382l-4.29 3.218A1 1 0 0 1 7.228 21.4V19H8.5C6.567 19 5 17.433 5 15.5v-8Z" fill="currentColor"/>
+        <circle cx="10.5" cy="11.5" r="1.4" fill="var(--surface-solid)"/>
+        <circle cx="14" cy="11.5" r="1.4" fill="var(--surface-solid)"/>
+        <circle cx="17.5" cy="11.5" r="1.4" fill="var(--surface-solid)"/>
+      </svg>
+    </div>
+    <p class="boot-label">Opening Kotha…</p>
+  </div>
+
+  <!-- Authentication View -->
+  <section id="auth-screen" class="auth-screen hidden" aria-label="Sign in to Kotha">
+    <div class="auth-layout">
+      <aside class="auth-showcase">
+        <div class="auth-brand">
+          <span class="brand-glyph" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+              <path d="M5 7.5C5 5.567 6.567 4 8.5 4h11C21.433 4 23 5.567 23 7.5v8c0 1.933-1.567 3.5-3.5 3.5h-6.382l-4.29 3.218A1 1 0 0 1 7.228 21.4V19H8.5C6.567 19 5 17.433 5 15.5v-8Z" fill="currentColor"/>
+              <circle cx="10.5" cy="11.5" r="1.4" fill="#ffffff"/>
+              <circle cx="14" cy="11.5" r="1.4" fill="#ffffff"/>
+              <circle cx="17.5" cy="11.5" r="1.4" fill="#ffffff"/>
+            </svg>
+          </span>
+          <span class="brand-name">Kotha</span>
+        </div>
+
+        <div class="auth-pitch">
+          <h1>Private conversations, shaped around your circle.</h1>
+          <p class="auth-subtitle">Send friend requests, customize how you appear, give close friends personal nicknames, and spin up group rooms in seconds.</p>
+        </div>
+
+        <ul class="auth-features">
+          <li>Real-time direct &amp; group messaging with emoji reactions</li>
+          <li>Personal nicknames visible only on your screen</li>
+          <li>Custom avatars, bio, status &amp; full block controls</li>
+        </ul>
+
+        <div class="auth-preview-cards" aria-hidden="true">
+          <div class="preview-bubble incoming">
+            <span class="preview-sender">Rafi · Study Group</span>
+            <span>Are we meeting at 6 tonight? ☕</span>
+          </div>
+          <div class="preview-bubble outgoing">
+            <span>Yep, just got the slides ready!</span>
+            <span class="preview-meta">Sent · 17:42</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="auth-card-wrap">
+        <div class="auth-card">
+          <div class="auth-card-top">
+            <div class="mobile-auth-brand">
+              <span class="brand-glyph" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+                  <path d="M5 7.5C5 5.567 6.567 4 8.5 4h11C21.433 4 23 5.567 23 7.5v8c0 1.933-1.567 3.5-3.5 3.5h-6.382l-4.29 3.218A1 1 0 0 1 7.228 21.4V19H8.5C6.567 19 5 17.433 5 15.5v-8Z" fill="currentColor"/>
+                </svg>
+              </span>
+              <span class="brand-name">Kotha</span>
+            </div>
+            <button type="button" id="auth-theme-btn" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">
+              <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </button>
+          </div>
+
+          <div class="segmented-tabs" role="tablist" aria-label="Authentication mode">
+            <button type="button" id="tab-login" class="seg-tab active" role="tab" aria-selected="true">Sign in</button>
+            <button type="button" id="tab-signup" class="seg-tab" role="tab" aria-selected="false">Create account</button>
+          </div>
+
+          <form id="login-form" class="auth-form" novalidate>
+            <div class="field">
+              <label for="login-email">Email</label>
+              <input id="login-email" type="email" autocomplete="email" placeholder="you@example.com" required />
+            </div>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+            </div>
+            <p id="login-error" class="form-error hidden" role="alert"></p>
+            <button type="submit" id="login-submit" class="btn btn-primary btn-block">Sign in</button>
+          </form>
+
+          <form id="signup-form" class="auth-form hidden" novalidate>
+            <div class="field">
+              <label for="signup-name">Display name</label>
+              <input id="signup-name" type="text" maxlength="50" autocomplete="name" placeholder="e.g. Afnan Rahman" required />
+            </div>
+            <div class="field">
+              <label for="signup-username">Username</label>
+              <div class="input-prefix-wrap">
+                <span class="input-prefix">@</span>
+                <input id="signup-username" type="text" maxlength="24" autocomplete="username" placeholder="afnan_r" required />
+              </div>
+              <span class="field-hint">3–24 characters · letters, numbers, or underscore</span>
+            </div>
+            <div class="field">
+              <label for="signup-email">Email</label>
+              <input id="signup-email" type="email" autocomplete="email" placeholder="you@example.com" required />
+            </div>
+            <div class="field">
+              <label for="signup-password">Password</label>
+              <input id="signup-password" type="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" required />
+            </div>
+            <p id="signup-error" class="form-error hidden" role="alert"></p>
+            <button type="submit" id="signup-submit" class="btn btn-primary btn-block">Create account</button>
+          </form>
+
+          <div class="auth-divider"><span>or</span></div>
+
+          <button type="button" id="google-signin-btn" class="btn btn-secondary btn-block">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09Z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23Z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84Z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53Z"/>
+            </svg>
+            Continue with Google
+          </button>
+
+          <p class="auth-footnote">
+            Powered by your Firebase project (<code>afnan-cd689</code>).
+            <button type="button" id="open-setup-guide-btn" class="link-btn">Setup checklist</button>
+          </p>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Left Navigation Rail -->
+    <nav class="nav-rail" aria-label="Primary navigation">
+      <button type="button" class="rail-brand" id="rail-brand-btn" title="Kotha" aria-label="Kotha home">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M5 7.5C5 5.567 6.567 4 8.5 4h11C21.433 4 23 5.567 23 7.5v8c0 1.933-1.567 3.5-3.5 3.5h-6.382l-4.29 3.218A1 1 0 0 1 7.228 21.4V19H8.5C6.567 19 5 17.433 5 15.5v-8Z" fill="currentColor"/>
+          <circle cx="10.5" cy="11.5" r="1.4" fill="var(--surface-solid)"/>
+          <circle cx="14" cy="11.5" r="1.4" fill="var(--surface-solid)"/>
+          <circle cx="17.5" cy="11.5" r="1.4" fill="var(--surface-solid)"/>
+        </svg>
+      </button>
+
+      <div class="rail-items">
+        <button type="button" class="rail-btn active" data-section="chats" aria-label="Chats" title="Chats">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span class="rail-label">Chats</span>
+          <span id="badge-chats" class="rail-count hidden">0</span>
+        </button>
+
+        <button type="button" class="rail-btn" data-section="friends" aria-label="Friends" title="Friends &amp; Requests">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="rail-label">Friends</span>
+          <span id="badge-requests" class="rail-count hidden">0</span>
+        </button>
+
+        <button type="button" class="rail-btn" data-section="groups" aria-label="Groups" title="Groups">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+          <span class="rail-label">Groups</span>
+        </button>
+
+        <button type="button" class="rail-btn" data-section="blocked" aria-label="Blocked" title="Blocked users">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+          <span class="rail-label">Blocked</span>
+        </button>
+      </div>
+
+      <div class="rail-footer">
+        <button type="button" id="theme-toggle-btn" class="rail-btn rail-desktop-only" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <svg class="icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <button type="button" id="open-profile-btn" class="rail-avatar-btn" title="Edit profile" aria-label="Edit profile">
+          <span id="rail-my-avatar" class="avatar avatar-sm">?</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Sidebar Panel -->
+    <aside id="sidebar-panel" class="sidebar-panel" aria-label="Conversations and contacts">
+      <!-- Chats Section -->
+      <div id="section-chats" class="sidebar-section">
+        <header class="sidebar-header">
+          <h2 class="sidebar-title">Chats</h2>
+          <div class="sidebar-header-actions">
+            <button type="button" id="btn-mobile-theme" class="icon-btn mobile-only" title="Toggle theme" aria-label="Toggle theme">
+              <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </button>
+            <button type="button" id="btn-new-group-quick" class="icon-btn" title="New group" aria-label="New group">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="sidebar-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="chat-search-input" type="search" placeholder="Search conversations…" aria-label="Search conversations" />
+        </div>
+
+        <div class="filter-strip" role="tablist" aria-label="Filter conversations">
+          <button type="button" class="filter-btn active" data-chat-filter="all" role="tab" aria-selected="true">All</button>
+          <button type="button" class="filter-btn" data-chat-filter="dm" role="tab" aria-selected="false">Direct</button>
+          <button type="button" class="filter-btn" data-chat-filter="group" role="tab" aria-selected="false">Groups</button>
+        </div>
+
+        <div id="conversation-list" class="scroll-list" role="list"></div>
+      </div>
+
+      <!-- Friends & Requests Section -->
+      <div id="section-friends" class="sidebar-section hidden">
+        <header class="sidebar-header">
+          <h2 class="sidebar-title">Friends</h2>
+          <button type="button" id="btn-open-add-friend" class="btn btn-primary btn-sm">Add friend</button>
+        </header>
+
+        <div class="filter-strip" role="tablist" aria-label="Friends view">
+          <button type="button" class="filter-btn active" data-friends-tab="list" role="tab" aria-selected="true">Friends</button>
+          <button type="button" class="filter-btn" data-friends-tab="incoming" role="tab" aria-selected="false">Requests <span id="tab-incoming-count" class="inline-count hidden"></span></button>
+          <button type="button" class="filter-btn" data-friends-tab="sent" role="tab" aria-selected="false">Sent</button>
+        </div>
+
+        <div id="friends-list-container" class="scroll-list"></div>
+      </div>
+
+      <!-- Groups Section -->
+      <div id="section-groups" class="sidebar-section hidden">
+        <header class="sidebar-header">
+          <h2 class="sidebar-title">Groups</h2>
+          <button type="button" id="btn-create-group" class="btn btn-primary btn-sm">New group</button>
+        </header>
+        <div id="groups-list-container" class="scroll-list"></div>
+      </div>
+
+      <!-- Blocked Section -->
+      <div id="section-blocked" class="sidebar-section hidden">
+        <header class="sidebar-header">
+          <h2 class="sidebar-title">Blocked</h2>
+        </header>
+        <p class="sidebar-note">Blocked people cannot send you friend requests or message you in direct chats.</p>
+        <div id="blocked-list-container" class="scroll-list"></div>
+      </div>
+    </aside>
+
+    <!-- Main Conversation Stage -->
+    <main id="chat-stage" class="chat-stage" aria-label="Active conversation">
+      <!-- Empty Welcome State -->
+      <div id="empty-stage" class="empty-stage">
+        <div class="empty-stage-inner">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <h2>Pick a conversation to start talking</h2>
+          <p>Select a direct message or group from the left, or send a friend request by username or email.</p>
+          <div class="empty-actions">
+            <button type="button" id="empty-add-friend-btn" class="btn btn-primary">Find friends</button>
+            <button type="button" id="empty-new-group-btn" class="btn btn-secondary">Create group</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Thread -->
+      <div id="active-thread" class="active-thread hidden">
+        <header class="chat-header">
+          <div class="chat-header-left">
+            <button type="button" id="btn-back-to-list" class="icon-btn mobile-only" aria-label="Back to conversations">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button type="button" id="chat-header-profile-trigger" class="chat-header-identity">
+              <span id="chat-header-avatar" class="avatar avatar-md">?</span>
+              <span class="chat-header-text">
+                <span id="chat-header-title" class="chat-header-title">Conversation</span>
+                <span id="chat-header-subtitle" class="chat-header-subtitle"></span>
+              </span>
+            </button>
+          </div>
+
+          <div class="chat-header-actions">
+            <button type="button" id="btn-toggle-info" class="icon-btn" title="Conversation details" aria-label="Conversation details">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div id="messages-viewport" class="messages-viewport" role="log" aria-live="polite">
+          <div id="messages-container" class="messages-container"></div>
+        </div>
+
+        <!-- Blocked Banner (replaces composer when blocked) -->
+        <div id="blocked-banner" class="blocked-banner hidden">
+          <span id="blocked-banner-text">You blocked this user.</span>
+          <button type="button" id="btn-banner-unblock" class="btn btn-secondary btn-sm">Unblock</button>
+        </div>
+
+        <!-- Composer -->
+        <footer id="composer-wrap" class="composer-wrap">
+          <div id="reply-bar" class="reply-bar hidden">
+            <div class="reply-bar-content">
+              <span id="reply-bar-author" class="reply-bar-author"></span>
+              <span id="reply-bar-text" class="reply-bar-text"></span>
+            </div>
+            <button type="button" id="btn-cancel-reply" class="icon-btn icon-btn-sm" aria-label="Cancel reply">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <!-- Emoji Picker Popover -->
+          <div id="emoji-picker" class="emoji-picker hidden" role="dialog" aria-label="Choose an emoji">
+            <div class="emoji-categories" id="emoji-categories"></div>
+            <div class="emoji-search-wrap">
+              <input id="emoji-search-input" type="search" placeholder="Filter emoji…" aria-label="Filter emoji" />
+            </div>
+            <div id="emoji-grid" class="emoji-grid"></div>
+          </div>
+
+          <form id="message-form" class="composer-form">
+            <button type="button" id="btn-emoji-toggle" class="icon-btn composer-btn" title="Insert emoji" aria-label="Insert emoji" aria-expanded="false">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>
+            </button>
+            <textarea id="message-input" rows="1" maxlength="2000" placeholder="Write a message…" aria-label="Write a message"></textarea>
+            <button type="submit" id="btn-send-message" class="send-btn" title="Send message" aria-label="Send message">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            </button>
+          </form>
+        </footer>
+      </div>
+    </main>
+
+    <!-- Right Info / Nickname / Group / Block Drawer -->
+    <aside id="info-drawer" class="info-drawer hidden" aria-label="Conversation info">
+      <header class="drawer-header">
+        <h3 id="drawer-title">Details</h3>
+        <button type="button" id="btn-close-info" class="icon-btn" aria-label="Close details">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div id="info-drawer-body" class="drawer-body"></div>
+    </aside>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="presentation">
+    <div id="modal-dialog" class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <header class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button type="button" id="btn-close-modal" class="icon-btn" aria-label="Close dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Inline Toast Container -->
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Hidden Quick Reaction Bar -->
+  <div id="reaction-popover" class="reaction-popover hidden" role="menu" aria-label="Add reaction">
+    <button type="button" class="rx-btn" data-emoji="❤️" aria-label="React with heart">❤️</button>
+    <button type="button" class="rx-btn" data-emoji="👍" aria-label="React with thumbs up">👍</button>
+    <button type="button" class="rx-btn" data-emoji="😂" aria-label="React with laugh">😂</button>
+    <button type="button" class="rx-btn" data-emoji="😮" aria-label="React with wow">😮</button>
+    <button type="button" class="rx-btn" data-emoji="😢" aria-label="React with sad">😢</button>
+    <button type="button" class="rx-btn" data-emoji="🙏" aria-label="React with thank you">🙏</button>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

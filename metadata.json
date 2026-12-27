@@ -1,0 +1,6 @@
+{
+  "name": "Kotha",
+  "description": "A responsive, real-time conversational web app built with pure HTML, CSS, JS, and Firebase featuring friend requests, emoji chat, custom profiles, nicknames, groups, and blocking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
